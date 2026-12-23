@@ -1,0 +1,43 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Шифратор видео</title>
+<style>
+body{margin:0;padding:24px 16px;background:#1c1236;color:#fff6fb;font:16px/1.5 system-ui,sans-serif}
+main{max-width:420px;margin:auto;display:flex;flex-direction:column;gap:14px}
+h1{color:#ffd97a;margin:0}
+label{display:flex;flex-direction:column;gap:4px}
+input,button{font:inherit;padding:12px;border-radius:12px;border:1px solid #ffd97a;background:#ffffff14;color:inherit}
+button{background:#ffd97a;color:#4a2a63;font-weight:700}
+a{color:#ffb3d0;font-weight:700}
+</style>
+<main>
+  <h1>Шифратор видео</h1>
+  <p>Видео обрабатывается прямо на этом устройстве и никуда не отправляется.</p>
+  <label>Видео (MP4)<input type="file" id="file" accept="video/*"></label>
+  <label>Секретная фраза (4–5 слов)<input id="p1" autocomplete="off" autocapitalize="none"></label>
+  <label>Фраза ещё раз<input id="p2" autocomplete="off" autocapitalize="none"></label>
+  <button id="go">Зашифровать</button>
+  <output id="msg"></output>
+  <a id="save" download="video.enc" hidden>Скачать video.enc</a>
+</main>
+<script src="js/crypto.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+$('go').onclick = async () => {
+  const f = $('file').files[0], p = Secret.normalize($('p1').value);
+  $('save').hidden = true;
+  const say = t => $('msg').textContent = t;
+  if (!f) return say('Сначала выбери видео.');
+  if (p !== Secret.normalize($('p2').value)) return say('Фразы не совпадают.');
+  if (p.split(' ').length < 4 || p.length < 16) return say('Фраза слишком простая: нужно хотя бы 4 слова и 16 символов.');
+  say('Шифрую...');
+  try {
+    const out = await Secret.encrypt(await f.arrayBuffer(), p);
+    $('save').href = URL.createObjectURL(out); $('save').hidden = false;
+    const mb = out.size / 1048576;
+    say('Готово, ' + mb.toFixed(1) + ' МБ.' + (mb > 100 ? ' GitHub не примет файл больше 100 МБ: сожми видео.' : mb > 25 ? ' Через браузер GitHub не примет больше 25 МБ: сожми видео или загрузи через GitHub Desktop.' : ' Загрузи файл в папку assets.'));
+  } catch (e) { say('Не получилось зашифровать. Попробуй файл поменьше или компьютер.'); }
+};
+</script>

@@ -25,10 +25,18 @@
   <section id="story" class="layer" hidden><p id="storyText"></p><button id="storyNext">Дальше</button></section>
   <section id="gift" class="layer" hidden>
     <div id="env"><div class="back"></div><div class="paper">Для Ники</div><div class="front"></div><div class="flap"></div><div class="seal">♥</div></div>
+    <form id="unlock" hidden autocomplete="off">
+      <h2>Почти открыто</h2>
+      <p>Этот подарок предназначен только для тебя. Введи секретное слово, чтобы открыть его</p>
+      <input id="secret" placeholder="Секретное слово" aria-label="Секретное слово" autocapitalize="none" autocorrect="off" spellcheck="false">
+      <button id="openGift">Открыть подарок</button>
+      <div id="spin" hidden></div>
+      <output id="secretMsg"></output>
+      <button type="button" id="leave" class="ghost">Вернуться в замок</button>
+    </form>
     <div id="card" hidden>
       <h2>Твой подарок, Ника</h2>
       <video id="vid" controls playsinline preload="metadata"></video>
-      <div id="novideo" hidden>Здесь появится видеопоздравление</div>
       <p id="letter"></p>
       <p id="hearts"></p>
       <div class="row"><button id="again">Начать сначала</button><button id="back">Вернуться в замок</button></div>
@@ -42,6 +50,7 @@
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/phaser/3.90.0/phaser.min.js"></script>
 <script src="js/config.js"></script>
+<script src="js/crypto.js"></script>
 <script src="js/art.js"></script>
 <script src="js/characters.js"></script>
 <script src="js/worlds.js"></script>

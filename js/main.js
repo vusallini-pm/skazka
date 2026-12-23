@@ -75,22 +75,51 @@
   addEventListener('tale-play', later);
   window.visualViewport?.addEventListener('resize', later);
 
-  // финал
+  // финал: конверт -> секретное слово -> расшифровка -> видео
   const vid = $('vid');
-  const missing = () => { vid.hidden = true; $('novideo').hidden = false; };
-  vid.addEventListener('error', missing);
+  let locked = null, videoUrl = null, visit = 0, timers = [];
+  const busy = on => { $('spin').hidden = !on; $('openGift').disabled = on; };
+  const forget = () => {
+    visit++; timers.forEach(clearTimeout); busy(false);
+    vid.pause(); vid.removeAttribute('src'); vid.load();
+    if (videoUrl) URL.revokeObjectURL(videoUrl);
+    videoUrl = null;
+  };
   addEventListener('tale-gift', () => {
+    forget();
     keys(false);
-    $('touch').hidden = true; $('gift').hidden = false; $('env').hidden = false; $('card').hidden = true;
-    $('env').classList.remove('open');
+    $('touch').hidden = true; $('gift').hidden = false; $('env').hidden = false; $('unlock').hidden = true; $('card').hidden = true;
+    $('env').classList.remove('open'); $('secretMsg').textContent = ''; $('secret').value = '';
     $('letter').textContent = CONFIG.letter;
     $('hearts').textContent = `Найдено золотых сердечек: ${Save.data.hearts.length} из ${WORLDS.length}`;
-    vid.src = CONFIG.video;
-    setTimeout(() => $('env').classList.add('open'), 900);
-    setTimeout(() => { $('env').hidden = true; $('card').hidden = false; }, 3600);
+    timers = [
+      setTimeout(() => $('env').classList.add('open'), 900),
+      setTimeout(() => { $('env').hidden = true; $('unlock').hidden = false; }, 3600)
+    ];
   });
-  $('back').onclick = () => { vid.pause(); $('gift').hidden = true; keys(true); game.scene.getScene('world').input.keyboard.resetKeys(); game.scene.resume('world'); };
-  $('again').onclick = () => { vid.pause(); $('gift').hidden = true; Save.data = { world: 0, hearts: [] }; Save.write(); start(0); };
+  $('unlock').addEventListener('submit', async e => {
+    e.preventDefault();
+    const phrase = $('secret').value, mine = visit, say = t => $('secretMsg').textContent = t;
+    if (!Secret.normalize(phrase)) return say('Напиши секретное слово.');
+    busy(true); say('Открываю...');
+    try {
+      if (!locked) {
+        const r = await fetch(CONFIG.video, { cache: 'no-cache' });
+        if (r.status === 404) return say('Видео ещё не положили в конверт.');
+        if (!r.ok) throw new Error();
+        locked = await r.arrayBuffer();
+      }
+      const blob = await Secret.decrypt(locked, phrase);
+      if (mine !== visit) return;
+      videoUrl = URL.createObjectURL(blob); vid.src = videoUrl;
+      $('secret').blur(); $('unlock').hidden = true; $('card').hidden = false;
+    } catch (err) {
+      say(err.name === 'OperationError' ? 'Это не то слово. Попробуй ещё раз.' : 'Не получилось загрузить подарок. Проверь интернет и нажми ещё раз.');
+    } finally { if (mine === visit) busy(false); }
+  });
+  const toCastle = () => { forget(); $('gift').hidden = true; $('touch').hidden = !TOUCH; keys(true); game.scene.getScene('world').input.keyboard.resetKeys(); game.scene.resume('world'); };
+  $('back').onclick = $('leave').onclick = toCastle;
+  $('again').onclick = () => { forget(); $('gift').hidden = true; Save.data = { world: 0, hearts: [] }; Save.write(); start(0); };
 
   document.querySelectorAll('#touch button').forEach(el => {
     const k = el.dataset.k;
