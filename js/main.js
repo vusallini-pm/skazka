@@ -61,6 +61,20 @@
   addEventListener('tale-play', turn);
   document.addEventListener('gesturestart', e => e.preventDefault());
 
+  // поворот или панели Safari меняют размер экрана: подгоняем игру
+  let timer;
+  const refit = () => {
+    if (innerHeight > innerWidth && TOUCH) return;
+    const w = fitWidth();
+    if (w !== VW) { VW = w; game.scale.setGameSize(VW, 720); game.events.emit('refit'); }
+    game.scale.refresh();
+  };
+  const later = () => { clearTimeout(timer); timer = setTimeout(refit, 250); };
+  addEventListener('resize', later);
+  addEventListener('orientationchange', later);
+  addEventListener('tale-play', later);
+  window.visualViewport?.addEventListener('resize', later);
+
   // финал
   const vid = $('vid');
   const missing = () => { vid.hidden = true; $('novideo').hidden = false; };

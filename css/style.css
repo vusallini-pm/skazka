@@ -1,6 +1,6 @@
 :root{--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%;color-scheme:dark;--night:#1c1236;--rose:#ff8fc0;--gold:#ffd97a;--cream:#fff6fb;--ink:#4a2a63}
 html,body{margin:0;height:100%;background:var(--night);color:var(--cream);font-family:Nunito,system-ui,sans-serif;overflow:hidden}
-#stage{position:relative;width:100%;height:100%}
+#stage{position:fixed;inset:0;overflow:hidden}
 #game{width:100%;height:100%;touch-action:none}
 .layer{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:16px;box-sizing:border-box;overflow:auto;z-index:5}
 h1,h2{font-family:'Marck Script',cursive;font-weight:400;margin:0;text-align:center;color:var(--gold);text-shadow:0 0 24px #ff8fc0aa}

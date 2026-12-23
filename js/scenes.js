@@ -23,7 +23,7 @@ class World extends Phaser.Scene {
     this.cameras.main.setBounds(0, 0, W, 720);
 
     Art.background(this, w.id, w);
-    this.add.image(0, 0, w.id + '-sky').setOrigin(0).setDisplaySize(VW, 720).setScrollFactor(0).setDepth(-30);
+    this.sky = this.add.image(0, 0, w.id + '-sky').setOrigin(0).setDisplaySize(VW, 720).setScrollFactor(0).setDepth(-30);
     if (w.aurora) [0, 1, 2].forEach(i => {
       const a = this.add.image(200 + i * (VW - 420) / 2, 210, 'aurora').setScrollFactor(0).setDepth(-28).setBlendMode('ADD');
       this.tweens.add({ targets: a, x: a.x + 120, scaleY: 1.35, alpha: .35, duration: 4000 + i * 900, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
@@ -113,12 +113,20 @@ class World extends Phaser.Scene {
     for (const [key, what] of [['E', 'act'], ['SPACE', 'jump'], ['W', 'jump'], ['UP', 'jump'], ['ENTER', 'enter']])
       this.input.keyboard.on('keydown-' + key, ev => { if (!ev.repeat) this.tap[what] = true; });
     this.input.on('pointerdown', () => this.dialog.open && this.dialog.next());
+    const refit = () => {
+      this.sky.setDisplaySize(VW, 720);
+      this.layers.forEach(l => l.t.setSize(VW, 720));
+      this.hudParts.forEach(o => o.destroy());
+      this.hud();
+    };
+    this.game.events.on('refit', refit);
+    this.events.once('shutdown', () => this.game.events.off('refit', refit));
     this.cameras.main.fadeIn(900, 255, 240, 250);
     this.banner(w.name, w.intro);
   }
 
   ambient(w) {
-    const base = { x: { min: -100, max: VW + 220 }, frequency: 120, lifespan: 9000 };
+    const base = { x: { min: -100, max: 2120 }, frequency: 120, lifespan: 9000 };
     const cfg = {
       petal: { ...base, speedY: { min: 40, max: 90 }, speedX: { min: -60, max: 10 }, rotate: { start: 0, end: 360 } },
       snow: { ...base, frequency: 45, speedY: { min: 45, max: 110 }, speedX: { min: -30, max: 30 }, scale: { min: .4, max: 1.2 } },
@@ -144,7 +152,8 @@ class World extends Phaser.Scene {
   }
 
   hud() {
-    const fix = o => o.setScrollFactor(0).setDepth(40);
+    this.hudParts = [];
+    const fix = o => { this.hudParts.push(o); return o.setScrollFactor(0).setDepth(40); };
     // отступ от выреза камеры, переведённый в игровые пиксели
     const cs = getComputedStyle(document.documentElement);
     const notch = Math.max(parseFloat(cs.getPropertyValue('--sl')) || 0, parseFloat(cs.getPropertyValue('--sr')) || 0);
@@ -155,7 +164,7 @@ class World extends Phaser.Scene {
     this.task = fix(this.add.text(pad + 16, 24 + 36 * UI, '', TXT(17, '#ffffff', { wordWrap: { width: 440 * UI } })));
     this.heartText = fix(this.add.text(VW - pad - 4, 20, '', TXT(22, '#ffb3d0', { stroke: '#2a1246', strokeThickness: 5 }))).setOrigin(1, 0);
     if (!TOUCH) fix(this.add.text(VW - 18, 52, '← → / A D идти · Shift бежать · Пробел прыжок · E действие', TXT(14, '#ffffff', { stroke: '#2a1246', strokeThickness: 4 }))).setOrigin(1, 0);
-    this.prompt = this.add.text(0, 0, '', TXT(18, '#4a2a63', { backgroundColor: '#fff3fa', padding: { x: 14, y: 8 } })).setOrigin(.5, 1).setDepth(45).setVisible(false);
+    this.prompt = fix(this.add.text(0, 0, '', TXT(18, '#4a2a63', { backgroundColor: '#fff3fa', padding: { x: 14, y: 8 } }))).setScrollFactor(1).setOrigin(.5, 1).setDepth(45).setVisible(false);
     this.note = fix(this.add.text(VW / 2, TOUCH ? 165 : 130, '', TXT(22, '#fff', { stroke: '#7a2a63', strokeThickness: 6, align: 'center', wordWrap: { width: 800 } }))).setOrigin(.5).setAlpha(0);
     this.refresh();
   }

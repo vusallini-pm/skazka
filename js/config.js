@@ -1,6 +1,8 @@
 // Размеры: на телефоне экран шире и текст крупнее.
 const TOUCH = matchMedia('(pointer: coarse)').matches;
-const VW = Math.round(Math.min(1564, Math.max(1280, 720 * Math.max(innerWidth, innerHeight) / Math.min(innerWidth, innerHeight))));
+// ширина игры под пропорции экрана (пересчитывается при повороте)
+const fitWidth = () => Math.round(Math.min(1900, Math.max(1280, 720 * Math.max(innerWidth, innerHeight) / Math.min(innerWidth, innerHeight))));
+let VW = fitWidth();
 const UI = TOUCH ? 1.3 : 1;
 // Всё, что можно менять без правки игры.
 const CONFIG = {
