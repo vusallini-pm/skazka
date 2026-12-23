@@ -15,6 +15,13 @@
 
   const saved = Save.load();
   if (saved?.world > 0) $('resume').hidden = false;
+  // точки в дате ставятся сами
+  $('pass').addEventListener('input', e => {
+    const d = e.target.value.replace(/\D/g, '').slice(0, 8);
+    let v = [d.slice(0, 2), d.slice(2, 4), d.slice(4)].filter(Boolean).join('.');
+    if ((d.length === 2 || d.length === 4) && !e.inputType?.startsWith('delete')) v += '.';
+    e.target.value = v;
+  });
   const unlocked = () => {
     const v = $('pass').value.replace(/\D/g, '');
     if (v === CONFIG.password.replace(/\D/g, '')) return true;

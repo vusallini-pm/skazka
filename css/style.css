@@ -34,7 +34,7 @@ video,#novideo{width:100%;max-height:52vh;aspect-ratio:16/9;background:#000;bord
 #touch{position:absolute;left:max(14px,env(safe-area-inset-left));right:max(14px,env(safe-area-inset-right));bottom:max(14px,env(safe-area-inset-bottom));display:flex;justify-content:space-between;z-index:3;pointer-events:none}
 #touch span{display:flex;gap:12px}
 #touch button{pointer-events:auto;width:72px;height:72px;padding:0;font-size:24px;opacity:.7;touch-action:none}
-#rotate{display:none;position:absolute;inset:0;z-index:4;align-items:center;justify-content:center;background:#1c1236;font:700 22px Nunito,sans-serif}
-@media (orientation:portrait) and (pointer:coarse){#gate[hidden]~#story[hidden]~#rotate{display:flex}#gift:not([hidden])~#rotate{display:none}}
+#rotate{display:none;position:absolute;inset:0;z-index:6;align-items:center;justify-content:center;background:#1c1236;font:700 22px Nunito,sans-serif}
+@media (orientation:portrait) and (pointer:coarse){#gate[hidden]~#rotate{display:flex}#gift:not([hidden])~#rotate{display:none}}
 @media (max-height:500px){h1{font-size:38px}#gate form{gap:10px}video,#novideo{max-height:46vh;width:auto;height:46vh;max-width:100%}}
 [hidden]{display:none!important}
