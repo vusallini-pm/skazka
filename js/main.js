@@ -1,0 +1,79 @@
+(() => {
+  const $ = id => document.getElementById(id);
+  const game = new Phaser.Game({
+    type: Phaser.AUTO, parent: 'game', width: VW, height: 720, backgroundColor: '#1c1236',
+    scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
+    physics: { default: 'arcade', arcade: {} },
+    scene: [Boot, World]
+  });
+  window.game = game;
+  let ready = false;
+  addEventListener('tale-ready', () => ready = true);
+  // клавиши не должны перехватываться, пока вводят пароль
+  const keys = on => { game.input.keyboard.enabled = on; game.input.keyboard.preventDefault = on; };
+  addEventListener('tale-ready', () => keys(false));
+
+  const saved = Save.load();
+  if (saved?.world > 0) $('resume').hidden = false;
+  const unlocked = () => {
+    const v = $('pass').value.replace(/\D/g, '');
+    if (v === CONFIG.password.replace(/\D/g, '')) return true;
+    $('err').textContent = 'Замочек не поддался. Подсказка: это особенная дата.';
+    return false;
+  };
+  const start = index => {
+    $('gate').hidden = true; $('story').hidden = true;
+    keys(true);
+    $('touch').hidden = !TOUCH;
+    game.scene.stop('boot'); game.scene.start('world', { index });
+    dispatchEvent(new Event('tale-play'));
+  };
+  const pages = [
+    'Жила-была девушка по имени Ника. И не было на свете сказки, которая подходила бы ей по размеру...',
+    'Тогда в новогоднюю ночь для неё написали новую. С замками, облаками, снегом и тайным конвертом.',
+    'Переверни страницу, Ника. Дальше всё зависит от тебя.'
+  ];
+  let page = 0;
+  const show = () => {
+    const p = $('storyText'); p.textContent = pages[page];
+    p.style.animation = 'none'; void p.offsetWidth; p.style.animation = '';
+  };
+  $('gateForm').addEventListener('submit', e => {
+    e.preventDefault();
+    if (!ready || !unlocked()) return;
+    Save.data = { world: 0, hearts: [] };
+    $('gate').hidden = true; $('story').hidden = false; page = 0; show(); $('storyNext').focus();
+  });
+  $('storyNext').onclick = () => ++page < pages.length ? show() : start(0);
+  $('resume').onclick = () => { if (ready && unlocked()) { Save.data = saved; start(saved.world); } };
+
+  // в вертикальном положении игра ждёт
+  const portrait = matchMedia('(orientation: portrait) and (pointer: coarse)');
+  const turn = () => { if (!$('gate').hidden || !$('story').hidden) return; portrait.matches ? game.loop.sleep() : game.loop.wake(); };
+  portrait.addEventListener('change', turn);
+  addEventListener('tale-play', turn);
+  document.addEventListener('gesturestart', e => e.preventDefault());
+
+  // финал
+  const vid = $('vid');
+  const missing = () => { vid.hidden = true; $('novideo').hidden = false; };
+  vid.addEventListener('error', missing);
+  addEventListener('tale-gift', () => {
+    keys(false);
+    $('touch').hidden = true; $('gift').hidden = false; $('env').hidden = false; $('card').hidden = true;
+    $('env').classList.remove('open');
+    $('letter').textContent = CONFIG.letter;
+    $('hearts').textContent = `Найдено золотых сердечек: ${Save.data.hearts.length} из ${WORLDS.length}`;
+    vid.src = CONFIG.video;
+    setTimeout(() => $('env').classList.add('open'), 900);
+    setTimeout(() => { $('env').hidden = true; $('card').hidden = false; }, 3600);
+  });
+  $('back').onclick = () => { vid.pause(); $('gift').hidden = true; keys(true); game.scene.getScene('world').input.keyboard.resetKeys(); game.scene.resume('world'); };
+  $('again').onclick = () => { vid.pause(); $('gift').hidden = true; Save.data = { world: 0, hearts: [] }; Save.write(); start(0); };
+
+  document.querySelectorAll('#touch button').forEach(el => {
+    const k = el.dataset.k;
+    el.onpointerdown = e => { e.preventDefault(); Input[k] = true; };
+    el.onpointerup = el.onpointercancel = el.onpointerleave = () => { if (k === 'left' || k === 'right') Input[k] = false; };
+  });
+})();

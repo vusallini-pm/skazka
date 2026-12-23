@@ -1,0 +1,12 @@
+// Размеры: на телефоне экран шире и текст крупнее.
+const TOUCH = matchMedia('(pointer: coarse)').matches;
+const VW = Math.round(Math.min(1564, Math.max(1280, 720 * Math.max(innerWidth, innerHeight) / Math.min(innerWidth, innerHeight))));
+const UI = TOUCH ? 1.3 : 1;
+// Всё, что можно менять без правки игры.
+const CONFIG = {
+  title: 'Новогодняя сказка Ники',
+  heroName: 'Ника',
+  password: '21.08.2003',
+  video: 'assets/video.mp4',          // положите сюда своё видео
+  letter: 'Ника, ты прошла все шесть миров и нашла то, что было спрятано только для тебя. С Новым годом! Пусть в нём будет много чудес.'
+};

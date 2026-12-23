@@ -1,0 +1,50 @@
+<!doctype html>
+<title>Новогодняя сказка Ники</title>
+<meta name="claude:search" content="Браузерная 2D-игра, новогодняя интерактивная сказка. Героиня проходит шесть волшебных миров, говорит с персонажами, выполняет задания и находит конверт с видеопоздравлением. Вход по паролю.">
+<meta charset="utf-8">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Сказка Ники">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="apple-touch-icon" href="assets/icon.png">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Marck+Script&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<div id="stage">
+  <div id="game"></div>
+  <section id="gate" class="layer">
+    <form id="gateForm" autocomplete="off">
+      <h1>Новогодняя сказка<br>Ники</h1>
+      <p>Эта книга откроется только своей героине</p>
+      <input id="pass" placeholder="Введите пароль" aria-label="Пароль" inputmode="decimal">
+      <button id="go">Открыть сказку</button>
+      <button type="button" id="resume" hidden>Продолжить путешествие</button>
+      <output id="err"></output>
+    </form>
+  </section>
+  <section id="story" class="layer" hidden><p id="storyText"></p><button id="storyNext">Дальше</button></section>
+  <section id="gift" class="layer" hidden>
+    <div id="env"><div class="back"></div><div class="paper">Для Ники</div><div class="front"></div><div class="flap"></div><div class="seal">♥</div></div>
+    <div id="card" hidden>
+      <h2>Твой подарок, Ника</h2>
+      <video id="vid" controls playsinline preload="metadata"></video>
+      <div id="novideo" hidden>Здесь появится видеопоздравление</div>
+      <p id="letter"></p>
+      <p id="hearts"></p>
+      <div class="row"><button id="again">Начать сначала</button><button id="back">Вернуться в замок</button></div>
+    </div>
+  </section>
+  <div id="rotate">Поверни телефон боком ↻</div>
+  <div id="touch" hidden>
+    <span><button data-k="left">◀</button><button data-k="right">▶</button></span>
+    <span><button data-k="act">E</button><button data-k="jump">▲</button></span>
+  </div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/phaser/3.90.0/phaser.min.js"></script>
+<script src="js/config.js"></script>
+<script src="js/art.js"></script>
+<script src="js/characters.js"></script>
+<script src="js/worlds.js"></script>
+<script src="js/systems.js"></script>
+<script src="js/scenes.js"></script>
+<script src="js/main.js"></script>
